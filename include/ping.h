@@ -6,7 +6,7 @@
 /*   By: amaury <amaury@student.42.fr>              +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/04/01 19:58:17 by amaury            #+#    #+#             */
-/*   Updated: 2026/04/03 14:53:08 by amaury           ###   ########.fr       */
+/*   Updated: 2026/12/10 17:11:24 by amaury           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -15,14 +15,12 @@
 
 # include <sys/types.h>
 # include <sys/socket.h>
-# include <unistd.h>
 # include <netdb.h>
 # include <stdlib.h>
 # include <string.h>
 # include <stdio.h>
 # include <arpa/inet.h>
 # include <sys/time.h>
-# include <unistd.h>
 # include <signal.h>
 # include <ctype.h>
 # include <stdbool.h>
@@ -65,7 +63,6 @@ typedef struct s_packageIP
 {
 	char	*all;
 	int		all_size;
-	char	*data;
 	int		data_size;
 }			t_packageIP;
 
@@ -86,29 +83,40 @@ typedef struct s_ping
 	t_param			param;
 }					t_ping;
 
-///  print.c
-void	print_end(t_ping *p);
-void	print_loop(t_ping *p, int size);
-void	print_header(t_ping *p);
-void	print_help();
-///  signal.c
-void	check_signal(int signal);
-void	create_signal(void);
-///  init.c
-void	init_param(t_ping *p);
-int		init_package(t_ping *p);
-void	init_hints(struct addrinfo *hints);
-void	init_ping(t_ping *p);
-void	create_package(t_ping *p);
-///  main.c
-void	free_all(t_ping *p);
-///  package.c
-void		package_send(t_ping *p, struct timeval start, struct timeval last);
+///  print.c ///
+
+void		print_end(t_ping *p);
+void		print_loop(t_ping *p, int size);
+void		print_header(t_ping *p);
+void		print_help();
+
+///  signal.c ///
+
+void		check_signal(int signal);
+void		create_signal(void);
+
+///  init.c ///
+
+void		init_param(t_ping *p);
+int			init_package(t_ping *p);
+void		init_hints(struct addrinfo *hints);
+void		init_ping(t_ping *p);
+void		create_package(t_ping *p);
+
+///  main.c ///
+
+void		free_all(t_ping *p);
+
+///  package.c ///
+
+void		package_send(t_ping *p, struct timeval start, struct timeval last, char *recv_buf, int bytesread);
 void		package_error(t_ping *p, struct timeval start, struct timeval last);
 uint16_t	calculate_checksum(unsigned char* buffer, int bytes);
 void		build_icmp_packet(t_ping *p);
-void    	get_header(t_ping *p);
-///  parsing.c
-void	parsing(t_ping *p, char **argv, int argc);
+void    	get_header(t_ping *p, char *recv_buf);
+
+///  parsing.c ///
+
+void		parsing(t_ping *p, char **argv, int argc);
 
 #endif

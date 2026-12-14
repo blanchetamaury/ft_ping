@@ -6,7 +6,7 @@
 /*   By: amaury <amaury@student.42.fr>              +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/04/02 17:45:27 by amaury            #+#    #+#             */
-/*   Updated: 2026/04/03 10:41:06 by amaury           ###   ########.fr       */
+/*   Updated: 2026/12/04 15:02:59 by amaury           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -25,7 +25,7 @@ void	parsing(t_ping *p, char **argv, int argc)
 {	
 	int opt;
 
-	while ((opt = getopt(argc, argv, "?aAchVDdsv")) != -1)
+	while ((opt = getopt(argc, argv, "?aAc:hVDds:v")) != -1)
 	{
 		switch (opt)
 		{
@@ -51,6 +51,11 @@ void	parsing(t_ping *p, char **argv, int argc)
 				}
 				break ;
 			case 'h':
+				print_help();
+				free_all(p);
+				exit (1);
+				break ;
+			case '?':
 				print_help();
 				free_all(p);
 				exit (1);
@@ -85,7 +90,7 @@ void	parsing(t_ping *p, char **argv, int argc)
 				}
 				break ;
 			default:
-				printf("ft_ping : option invalide -- '%s'\n\n", optarg);
+				printf("ft_ping : option invalide -- '%c'\n\n", opt);
 				print_help();
 				free_all(p);
 				exit (1);

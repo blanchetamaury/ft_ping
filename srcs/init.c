@@ -6,7 +6,7 @@
 /*   By: amaury <amaury@student.42.fr>              +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/04/01 20:24:29 by amaury            #+#    #+#             */
-/*   Updated: 2026/04/03 10:40:55 by amaury           ###   ########.fr       */
+/*   Updated: 2026/12/10 17:10:51 by amaury           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -39,7 +39,6 @@ int	init_package(t_ping *p)
 {
 	p->package_size = PACKAGE_SIZE;
 	p->package.all = NULL;
-	p->package.data = NULL;
 	return (0);
 }
 
@@ -52,15 +51,8 @@ void	create_package(t_ping *p)
 		free_all(p);
 		exit (1);
 	}
-	p->package.data = malloc(sizeof(char) * (p->package_size ));
-	if (p->package.data == NULL)
-	{
-		free_all(p);
-		exit (1);
-	}
 	p->package.all_size = p->package_size;
 	p->package.data_size = p->package_size;
-	memset(p->package.data, '1', p->package.data_size);
 	memset(p->package.all, '1', p->package.all_size);
 }
 
@@ -71,6 +63,7 @@ void init_ping(t_ping *p)
 	p->result = NULL;
 	p->debug = false;
 	p->verbose = false;
+	p->socket = -1;
 }
 
 void	init_hints(struct addrinfo *hints)
