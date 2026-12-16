@@ -14,7 +14,7 @@
 
 void	print_header(t_ping *p)
 {
-	printf("PING %s ", p->result->ai_canonname);
+	printf("PING %s ", p->result->ai_canonname ? p->result->ai_canonname : p->addr_name);
 	printf("(%s) ", p->dns);
 	printf(" %d(%d) bytes of data\n", p->package_size - 8, p->package_size + 20);
 }
@@ -46,6 +46,7 @@ void    print_end(t_ping *p)
 {
 	double		total_diff = 0.0;
 	double		diff;
+	double		mdev;
 
 	for (int i = 0; i < p->param.icmp_seq; i++) {
 		if (p->param.time_tab[i] != -1) {
@@ -55,30 +56,33 @@ void    print_end(t_ping *p)
 			total_diff += diff;
 		}
 	}
-	
+	mdev = (p->param.received > 0) ? (total_diff / p->param.received) : 0.0;
+
     printf("\n--- %s ping statistics ---\n", p->addr_name);
 	if (p->param.icmp_seq == 0) {
-		printf("%d packets transmitted, %d received, %d%% packet loss, time %.1fms\n", p->param.icmp_seq, p->param.received, 0, p->param.lauch_time);
-		printf("rtt min/avg/max/mdev = %.1f/%.1f/%.1f/%d ms\nconversions", p->param.min_time, p->param.avg, p->param.max_time, 0);
+		printf("%d packets transmitted, %d received, %d%% packet loss, time %.1fms\n", p->param.icmp_seq, p->param.received, 0, p->param.launch_time);
+		printf("rtt min/avg/max/mdev = %.1f/%.1f/%.1f/%.1f ms\n", p->param.min_time, p->param.avg, p->param.max_time, 0.0);
 	}
 	else {
-		printf("%d packets transmitted, %d received, %d%% packet loss, time %.1fms\n", p->param.icmp_seq, p->param.received, 100 - 100 * p->param.received / p->param.icmp_seq, p->param.lauch_time);
-		printf("rtt min/avg/max/mdev = %.1f/%.1f/%.1f/%.1f ms\n", p->param.min_time, p->param.avg, p->param.max_time, total_diff / p->param.icmp_seq);
+		printf("%d packets transmitted, %d received, %d%% packet loss, time %.1fms\n", p->param.icmp_seq, p->param.received, 100 - 100 * p->param.received / p->param.icmp_seq, p->param.launch_time);
+		printf("rtt min/avg/max/mdev = %.1f/%.1f/%.1f/%.1f ms\n", p->param.min_time, p->param.avg, p->param.max_time, mdev);
 	}
 }
 
-void print_help()
+void print_help(FILE *out)
 {
-	printf("Usage\n");
-	printf("	ping [options] <destination>\n\n");
-	printf("Options:\n");
-	printf("	<destination>      DNS name or IP address\n");
-	printf("	-a                 use audible ping\n");
-	printf("	-A                 use adaptive ping\n");
-	printf("	-c <count>         stop after <count> replies\n");
-	printf("	-D                 print timestamps\n");
-	printf("	-d                 use SO_DEBUG socket option\n");
-	printf("	-h                 print help and exit\n");
-	printf("	-s <size>          use <size> as number of data bytes to be sent\n");
-	printf("	-V                 print version and exit\n\n");
+	fprintf(out, "Usage\n");
+	fprintf(out, "\tping [options] <destination>\n\n");
+	fprintf(out, "Options:\n");
+	fprintf(out, "\t<destination>      DNS name or IP address\n");
+	fprintf(out, "\t-a                 use audible ping\n");
+	fprintf(out, "\t-A                 use adaptive ping\n");
+	fprintf(out, "\t-c <count>         stop after <count> replies\n");
+	fprintf(out, "\t-D                 print timestamps\n");
+	fprintf(out, "\t-d                 use SO_DEBUG socket option\n");
+	fprintf(out, "\t-h                 print help and exit\n");
+	fprintf(out, "\t-s <size>          use <size> as number of data bytes to be sent\n");
+	fprintf(out, "\t-V                 print version and exit\n");
+	fprintf(out, "\t-v                 verbose output\n");
+	fprintf(out, "\t-?                 print help and exit\n\n");
 }

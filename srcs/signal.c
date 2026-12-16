@@ -12,8 +12,6 @@
 
 #include <ping.h>
 
-extern int	g_verif;
-
 void	check_signal(int signal)
 {
 	if (signal == SIGINT)

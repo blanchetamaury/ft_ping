@@ -17,10 +17,9 @@ void	init_param(t_ping *p)
 	p->param.icmp_seq = 0;
 	p->param.min_time = 0;
 	p->param.max_time = 0;
-	p->param.port = 0;
 	p->param.avg = 0;
 	p->param.total_time = 0;
-	p->param.lauch_time = 0;
+	p->param.launch_time = 0;
 	p->param.ttl = 255;
 	p->param.received = 0;
 	p->param.size_tab = 10;
@@ -29,17 +28,16 @@ void	init_param(t_ping *p)
 	p->param.timestamp = false;
 	p->param.time_tab = calloc(p->param.size_tab, sizeof(double));
 	if (p->param.time_tab == NULL) {
-		printf("ft_ping Error memory allocation\n");
+		fprintf(stderr, "ft_ping: Error memory allocation\n");
 		free_all(p);
 		exit(1);
 	}
 }
 
-int	init_package(t_ping *p)
+void	init_package(t_ping *p)
 {
 	p->package_size = PACKAGE_SIZE;
 	p->package.all = NULL;
-	return (0);
 }
 
 
@@ -48,11 +46,11 @@ void	create_package(t_ping *p)
 	p->package.all = malloc(sizeof(char) * (p->package_size));
 	if (p->package.all == NULL)
 	{
+		perror("malloc");
 		free_all(p);
 		exit (1);
 	}
 	p->package.all_size = p->package_size;
-	p->package.data_size = p->package_size;
 	memset(p->package.all, '1', p->package.all_size);
 }
 
@@ -61,9 +59,13 @@ void init_ping(t_ping *p)
 	p->sound = false;
 	p->wait = true;
 	p->result = NULL;
+	p->addr_name = NULL;
 	p->debug = false;
 	p->verbose = false;
+	p->reverse = false;
 	p->socket = -1;
+	memset(p->hbuf, '\0', sizeof(p->hbuf));
+	memset(p->dns, '\0', sizeof(p->dns));
 }
 
 void	init_hints(struct addrinfo *hints)

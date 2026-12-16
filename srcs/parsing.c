@@ -12,20 +12,31 @@
 
 #include <ping.h>
 
-int	check_value(char *arg)
+static int	parse_bounded_arg(const char *arg, long min, long max, long *out)
 {
+	char	*endptr;
+	long	val;
+
+	if (arg == NULL || arg[0] == '\0')
+		return (1);
 	for (int i = 0; arg[i]; i++) {
-		if (isdigit(arg[i]) == 0)
+		if (isdigit((unsigned char)arg[i]) == 0)
 			return (1);
 	}
+	errno = 0;
+	val = strtol(arg, &endptr, 10);
+	if (errno == ERANGE || *endptr != '\0' || val < min || val > max)
+		return (1);
+	*out = val;
 	return (0);
 }
 
 void	parsing(t_ping *p, char **argv, int argc)
-{	
-	int opt;
+{
+	int		opt;
+	long	val;
 
-	while ((opt = getopt(argc, argv, "?aAc:hVDds:v")) != -1)
+	while ((opt = getopt(argc, argv, ":?aAc:hVDds:v")) != -1)
 	{
 		switch (opt)
 		{
@@ -36,35 +47,37 @@ void	parsing(t_ping *p, char **argv, int argc)
 				p->wait = false;
 				break ;
 			case 'c':
-				if (optarg == NULL) {
-					printf("ft_ping : l'option requiert un argument -- c\n\n");
-					print_help();
-					free_all(p);
-					exit (1);
-				}
-				if (check_value(optarg) == 0)
-					p->param.limit_icmp_seq = atoi(optarg);
+				if (parse_bounded_arg(optarg, 0, INT_MAX, &val) == 0)
+					p->param.limit_icmp_seq = (int)val;
 				else {
-					printf("ft_ping: invalid argument: '%s'\n", optarg);
+					fprintf(stderr, "ft_ping: invalid argument: '%s'\n", optarg);
 					free_all(p);
 					exit(1);
 				}
 				break ;
 			case 'h':
-				print_help();
+				print_help(stdout);
 				free_all(p);
-				exit (1);
-				break ;
+				exit(0);
 			case '?':
-				print_help();
+				if (optopt != 0 && optopt != '?') {
+					fprintf(stderr, "ft_ping: invalid option -- '%c'\n\n", optopt);
+					print_help(stderr);
+					free_all(p);
+					exit(1);
+				}
+				print_help(stdout);
 				free_all(p);
-				exit (1);
-				break ;
+				exit(0);
+			case ':':
+				fprintf(stderr, "ft_ping: option requires an argument -- '%c'\n\n", optopt);
+				print_help(stderr);
+				free_all(p);
+				exit(1);
 			case 'V':
 				printf("ft_ping from amblanch v.20260402\n");
 				free_all(p);
-				exit (1);
-				break ;
+				exit(0);
 			case 'v':
 				p->verbose = true;
 				break ;
@@ -75,25 +88,13 @@ void	parsing(t_ping *p, char **argv, int argc)
 				p->debug = true;
 				break ;
 			case 's':
-				if (optarg == NULL) {
-					printf("ft_ping : l'option requiert un argument -- s\n\n");
-					print_help();
-					free_all(p);
-					exit (1);
-				}
-				if (check_value(optarg) == 0)
-					p->package_size = atoi(optarg) + 8;
+				if (parse_bounded_arg(optarg, 0, 65507, &val) == 0)
+					p->package_size = (int)val + 8;
 				else {
-					printf("ft_ping: invalid argument: '%s'\n", optarg);
+					fprintf(stderr, "ft_ping: invalid argument: '%s'\n", optarg);
 					free_all(p);
 					exit(1);
 				}
-				break ;
-			default:
-				printf("ft_ping : option invalide -- '%c'\n\n", opt);
-				print_help();
-				free_all(p);
-				exit (1);
 				break ;
 		}
 	}
