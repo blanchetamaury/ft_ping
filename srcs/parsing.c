@@ -33,10 +33,17 @@ static int	parse_bounded_arg(const char *arg, long min, long max, long *out)
 
 void	parsing(t_ping *p, char **argv, int argc)
 {
-	int		opt;
-	long	val;
+	int						opt;
+	long					val;
+	static struct option	long_opts[] = {
+		{"ttl", required_argument, NULL, 't'},
+		{"help", no_argument, NULL, 'h'},
+		{"version", no_argument, NULL, 'V'},
+		{"verbose", no_argument, NULL, 'v'},
+		{NULL, 0, NULL, 0}
+	};
 
-	while ((opt = getopt(argc, argv, ":?aAc:hVDds:v")) != -1)
+	while ((opt = getopt_long(argc, argv, ":?aAc:hVDds:t:v", long_opts, NULL)) != -1)
 	{
 		switch (opt)
 		{
@@ -60,6 +67,12 @@ void	parsing(t_ping *p, char **argv, int argc)
 				free_all(p);
 				exit(0);
 			case '?':
+				if (optopt == 0 && optind > 1 && strncmp(argv[optind - 1], "--", 2) == 0) {
+					fprintf(stderr, "ft_ping: unrecognized option '%s'\n\n", argv[optind - 1]);
+					print_help(stderr);
+					free_all(p);
+					exit(1);
+				}
 				if (optopt != 0 && optopt != '?') {
 					fprintf(stderr, "ft_ping: invalid option -- '%c'\n\n", optopt);
 					print_help(stderr);
@@ -70,7 +83,10 @@ void	parsing(t_ping *p, char **argv, int argc)
 				free_all(p);
 				exit(0);
 			case ':':
-				fprintf(stderr, "ft_ping: option requires an argument -- '%c'\n\n", optopt);
+				if (optopt != 0)
+					fprintf(stderr, "ft_ping: option requires an argument -- '%c'\n\n", optopt);
+				else if (optind > 1)
+					fprintf(stderr, "ft_ping: option '%s' requires an argument\n\n", argv[optind - 1]);
 				print_help(stderr);
 				free_all(p);
 				exit(1);
@@ -90,6 +106,15 @@ void	parsing(t_ping *p, char **argv, int argc)
 			case 's':
 				if (parse_bounded_arg(optarg, 0, 65507, &val) == 0)
 					p->package_size = (int)val + 8;
+				else {
+					fprintf(stderr, "ft_ping: invalid argument: '%s'\n", optarg);
+					free_all(p);
+					exit(1);
+				}
+				break ;
+			case 't':
+				if (parse_bounded_arg(optarg, 1, 255, &val) == 0)
+					p->ttl_opt = (int)val;
 				else {
 					fprintf(stderr, "ft_ping: invalid argument: '%s'\n", optarg);
 					free_all(p);

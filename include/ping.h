@@ -79,8 +79,7 @@ typedef struct s_ping
 	bool			wait;
 	bool			debug;
 	bool			verbose;
-	bool			reverse;
-	char			hbuf[NI_MAXHOST];
+	int				ttl_opt;
 	t_packageIP		package;
 	t_param			param;
 }					t_ping;
@@ -90,6 +89,9 @@ typedef struct s_ping
 void		print_end(t_ping *p);
 void		print_loop(t_ping *p, int size);
 void		print_header(t_ping *p);
+void		print_icmp_error(t_ping *p, const char *src_ip, int icmp_bytes,
+				uint8_t type, uint8_t code, const unsigned char *orig_ip,
+				int orig_ihl, const t_icmp *orig_icmp);
 void		print_help(FILE *out);
 
 ///  signal.c ///
@@ -105,14 +107,11 @@ void		init_hints(struct addrinfo *hints);
 void		init_ping(t_ping *p);
 void		create_package(t_ping *p);
 
-///  main.c ///
-
-void		free_all(t_ping *p);
-
 ///  package.c ///
 
-int			package_send(t_ping *p, struct timeval start, struct timeval last, char *recv_buf, int bytesread, int hoplimit);
-void		package_error(t_ping *p, struct timeval start, struct timeval last);
+int			package_send(t_ping *p, struct timeval start, struct timeval last,
+				char *recv_buf, int bytesread, int hoplimit, const char *src_ip);
+void		package_error(t_ping *p);
 uint16_t	calculate_checksum(unsigned char* buffer, int bytes);
 void		build_icmp_packet(t_ping *p);
 void    	get_header(t_ping *p, char *recv_buf);

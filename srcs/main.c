@@ -12,8 +12,6 @@
 
 #include <ping.h>
 
-extern int optind;
-extern char *optarg;
 volatile sig_atomic_t	g_verif = 1;
 
 int	check_addr(char *name, t_ping *p)
@@ -27,7 +25,7 @@ int	check_addr(char *name, t_ping *p)
 	init_hints(&hints);
 	if (getaddrinfo(p->addr_name, NULL, &hints, &p->result) != 0)
 		return (1);
-	if (getnameinfo(p->result->ai_addr, p->result->ai_addrlen, p->hbuf, sizeof(p->hbuf), NULL, 0, NI_NUMERICHOST) != 0)
+	if (p->result->ai_family != AF_INET && p->result->ai_family != AF_INET6)
 		return (1);
 	set_ipv(p);
 	loop(p);
@@ -50,12 +48,11 @@ int	main(int argc, char **argv)
 		exit(1);
 	}
 	if (check_addr(argv[optind], &p) == 1) {
-		fprintf(stderr, "ping: %s: Nom ou service inconnu\n\n", argv[optind]);
-		print_help(stderr);
+		fprintf(stderr, "ft_ping: %s: Nom ou service inconnu\n", argv[optind]);
 		free_all(&p);
 		exit(1);
 	}
 	print_end(&p);
 	free_all(&p);
-	return (0);
+	return ((p.param.icmp_seq > 0 && p.param.received == 0) ? 1 : 0);
 }

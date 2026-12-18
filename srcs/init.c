@@ -62,9 +62,8 @@ void init_ping(t_ping *p)
 	p->addr_name = NULL;
 	p->debug = false;
 	p->verbose = false;
-	p->reverse = false;
+	p->ttl_opt = 0;
 	p->socket = -1;
-	memset(p->hbuf, '\0', sizeof(p->hbuf));
 	memset(p->dns, '\0', sizeof(p->dns));
 }
 
